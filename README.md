@@ -72,7 +72,7 @@ The live site is the `v2` branch, published with GitHub Pages on the custom doma
 ## Owner setup still needed (needs sign-in or an account)
 
 - [ ] **Web3Forms (contact form):** create an account and an access key for contact@kentonglobalgroup.com, and restrict the key to the domain. Paste the key into `WEB3FORMS_KEY` in `assets/js/site.js`. Until then, the form opens the visitor's email app with the message filled in and never claims it was sent. Once the key is set, only a confirmed success redirects to `/thanks/`. Then update the Privacy page to name Web3Forms, and send one real test message.
-- [ ] **Google Analytics 4:** create a GA4 property and put the measurement ID in `GA_ID` in `assets/js/site.js`. It does nothing while the value is `G-XXXXXXX`. Visits to `/thanks/` fire a `generate_lead` event. Before turning it on, update the Cookies section of the Privacy page.
+- [x] **Google Analytics 4:** live. Measurement ID `G-3QBPQLQYBP`, loaded by the gtag snippet in each page's `<head>`. Events: `phone_call_click` (clicks on `tel:` links) and `generate_lead` (visits to `/thanks/`), both fired from `assets/js/site.js`. The Privacy page Cookies section names Google Analytics and links to Google's privacy policy.
 - [ ] **Google Search Console:** verify the domain with a DNS TXT record, submit `https://kentonglobalgroup.com/sitemap.xml`, and request indexing of the 9 public pages. Do the same in Bing Webmaster Tools.
 - [ ] **Google Business Profile:** set it up as a service-area business (Northern Kentucky and Cincinnati area) with the address hidden, phone (859) 888-1429, and the website URL.
 - [ ] **Lighthouse:** after rollout, run Lighthouse on mobile for every public page.
