@@ -105,19 +105,15 @@
     });
   }
 
-  // Google Analytics 4: inert until a real measurement ID is set.
-  var GA_ID = 'G-XXXXXXX'; // TODO(owner): replace with the GA4 measurement ID, then update the Privacy page
-  if (GA_ID && GA_ID !== 'G-XXXXXXX') {
-    var gs = document.createElement('script');
-    gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
-    document.head.appendChild(gs);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', GA_ID);
-    // count the thank-you page as a conversion
-    if (/\/thanks\/?$/.test(location.pathname)) window.gtag('event', 'generate_lead');
-  }
+  // Google Analytics 4: the gtag.js loader and config live in each page's <head>.
+  // count the thank-you page as a conversion
+  if (window.gtag && /\/thanks\/?$/.test(location.pathname)) window.gtag('event', 'generate_lead');
+
+  // count taps/clicks on phone (tel:) links
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="tel:" i]');
+    if (a && window.gtag) window.gtag('event', 'phone_call_click');
+  });
 
   // Work bookshelf: a spine pulls out and opens into a two-page spread (native modal dialog).
   var books = document.querySelectorAll('.book[data-book]');
