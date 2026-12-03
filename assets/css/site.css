@@ -463,12 +463,14 @@ main:has(> .band:last-child) + .ftr{border-top:0}
   .split{gap:28px}
 
   /* domain cards: compact rows with the icon beside the title */
-  .domain{flex:none;min-height:0;padding:28px 20px 24px}
-  .domain h3.has-ico{flex-direction:row;align-items:center;gap:12px;font-size:24px;max-width:none}
-  .domain h3.has-ico .ico{width:30px;height:30px;color:var(--signal)}
-  .domain::before{background:linear-gradient(90deg,rgba(8,18,38,.94) 0%,rgba(8,18,38,.78) 60%,rgba(8,18,38,.55) 100%)!important}
-  .domain p{font-size:15.5px}
-  .domain .go{margin-top:14px}
+  .domain{flex:none;min-height:0;padding:20px 20px 18px}
+  .domain h3.has-ico{flex-direction:row;align-items:center;gap:10px;font-size:21px;max-width:none;line-height:1.1}
+  .domain h3.has-ico .ico,.domain:is(:hover,:focus-visible,.on) h3 .ico{width:24px;height:24px;color:var(--signal);opacity:1}
+  /* photo stays as texture only: desaturated and under a near-solid neutral scrim so the copy, not the blue, reads first */
+  .domain img,.domain:is(:hover,:focus-visible,.on) img{filter:grayscale(1) brightness(.75)}
+  .domain::before{background:linear-gradient(90deg,rgba(7,11,20,.95) 0%,rgba(7,11,20,.9) 65%,rgba(7,11,20,.8) 100%)!important}
+  .domain p{font-size:15.5px;line-height:1.45;color:var(--ice);margin-top:8px}
+  .domain .go{margin-top:10px;font-size:14px;padding-bottom:2px}
 
   /* engagement steps: a vertical timeline with numbered markers */
   .seq{grid-template-columns:1fr;row-gap:0;border-top:0;position:relative}
