@@ -59,6 +59,20 @@
   // through Web3Forms and only a confirmed success redirects to /thanks/.
   var WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'; // TODO(owner): paste the Web3Forms access key here
   var CONTACT_EMAIL = 'contact@kentonglobalgroup.com';
+  var LEAD_API = 'https://postal-public-frown.ngrok-free.dev'; // Kenton Global lead server (voice runner on Andrew's computer, public ngrok URL)
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // Only a link on the lead server's own https origin becomes an href.
+  function safeConfirmUrl(u) {
+    if (typeof u !== 'string') return '';
+    try { var x = new URL(u); return (x.origin === LEAD_API && x.pathname === '/lead/confirm') ? x.href : ''; } catch (e) { return ''; }
+  }
+  function confirmHtml(u) {
+    var safe = safeConfirmUrl(u);
+    var head = '<p><strong>Thanks, we got your message.</strong></p>';
+    if (!safe) return head + '<p>A member of our team will reply to you soon.</p>';
+    return head + '<p>One more step: confirm your email so we can reply to you.</p>' +
+      '<p><a class="btn" id="confirm-email-link" href="' + esc(safe) + '" rel="noopener">Confirm my email</a></p>';
+  }
   var form = document.querySelector('form.form');
   if (form) {
     var err = form.querySelector('.err'), ok = form.querySelector('.ok');
@@ -87,15 +101,21 @@
       var mailto = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       var fallback = '<p><strong>Your email app should open with your message ready to send.</strong> Press send there to reach us.</p>' +
         '<p>If nothing opened, email <a href="' + mailto + '">' + CONTACT_EMAIL + '</a> or call <a href="tel:+18598881429">(859) 888-1429</a>.</p>';
-      if (!hasKey || !window.fetch) { window.location.href = mailto; showOk(fallback); return; }
+      // S3 confirm link (audit 7 Dec 2026; Andrew yes 9:19 PM ET): post the lead to the Kenton Global lead server, then show the
+      // returned confirm_url as a "Confirm my email" link. No customer email goes out until the visitor clicks it.
       var btn = form.querySelector('button[type=submit]');
       btn.disabled = true; btn.textContent = 'Sending...';
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: subject, from_name: 'kentonglobalgroup.com',
-          name: val('name'), email: val('email'), phone: val('phone'), organization: val('organization'), topic: val('topic'), message: val('message') })
-      }).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.success) { window.location.href = form.dataset.thanks || '../thanks/'; return; }
+      var payload = { name: val('name'), organization: val('organization'), email: val('email'), phone: val('phone'), topic: val('topic'), message: val('message') };
+      if (form.elements.botcheck) payload.botcheck = form.elements.botcheck.checked ? 'on' : '';
+      fetch(LEAD_API + '/lead', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
+      }).then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); }).then(function (res) {
+        var j = res.j || {};
+        if (res.status === 200 && j.ok) {
+          btn.textContent = 'Sent';
+          showOk(confirmHtml(j.confirm_url));
+          return;
+        }
         throw new Error('not sent');
       }).catch(function () {
         btn.disabled = false; btn.textContent = 'Send message';
