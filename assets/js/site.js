@@ -125,7 +125,7 @@
     });
   }
 
-  // Google Analytics 4: the gtag.js loader and config live in each page's <head>.
+  // Google Analytics 4: consent.js loads it, and only after a visitor accepts cookies. Until then window.gtag is undefined.
   // count the thank-you page as a conversion
   if (window.gtag && /\/thanks\/?$/.test(location.pathname)) window.gtag('event', 'generate_lead');
 
