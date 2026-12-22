@@ -135,173 +135,184 @@
     if (a && window.gtag) window.gtag('event', 'phone_call_click');
   });
 
-  // Work bookshelf: a spine pulls out and opens into a two-page spread (native modal dialog).
-  var books = document.querySelectorAll('.book[data-book]');
-  if (books.length && typeof HTMLDialogElement === 'function') {
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var EASE = 'cubic-bezier(.2,.7,.2,1)';
-    function canAnimate(el) { return !still.matches && typeof el.animate === 'function'; }
+  // Work: cover flow. The track is a native scroller (swipe, trackpad, snap); this script tilts the covers by
+  // their distance from the center, keeps tabs and captions in step, and runs the sketch-to-live build.
+  // Replaces the "Work bookshelf" block in site.js (lines 138-304). Stays inside the file's outer function.
+  (function () {
+    var flow = document.querySelector('[data-flow]');
+    if (!flow) return;
+    var track = flow.querySelector('.flow-track'), slides = [].slice.call(track.children);
+    var covers = slides.map(function (li) { return li.querySelector('.flow-cover'); });
+    var tablist = flow.querySelector('.flow-tabs'), tabs = [].slice.call(tablist.children);
+    var panels = [].slice.call(flow.querySelectorAll('.flow-panel'));
+    var details = [].slice.call(flow.querySelectorAll('details'));
+    var bar = flow.querySelector('input[type=range]'), skips = [].slice.call(flow.querySelectorAll('.flow-skip'));
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var active = +flow.dataset.start || 0, last = slides.length - 1;
+    var target = -1, targetTimer = 0; // index being scrolled to by a click, so covers passed on the way don't flash up
 
-    function openAnim(dlg, spine) {
-      var spread = dlg.querySelector('.spread'), cover = dlg.querySelector('.cover');
-      var fade = dlg.querySelectorAll('.pl, .pr, .tclose');
-      // Same motion on every screen size: start as a closed book sitting where the spine is, grow to full size, then swing the cover open.
-      var a = spine.getBoundingClientRect(), b = spread.getBoundingClientRect();
-      var s = Math.max(0.15, a.height / b.height);
-      var tx = (a.left + a.width / 2) - (b.left + b.width / 2) - s * b.width / 4;
-      var ty = (a.top + a.height / 2) - (b.top + b.height / 2);
-      var T = 920, mid = 0.42, list = [];
-      list.push(spread.animate([
-        { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')', opacity: 0.4 },
-        { transform: 'translateX(-25%)', opacity: 1, offset: mid },
-        { transform: 'none' }
-      ], { duration: T, easing: EASE }));
-      // Hide the open spread's frame while the book is still closed.
-      list.push(spread.animate([
-        { background: 'transparent', borderColor: 'transparent', boxShadow: 'none' },
-        { background: 'transparent', borderColor: 'transparent', boxShadow: 'none', offset: mid + 0.1 },
-        {}
-      ], { duration: T }));
-      list.push(cover.animate([
-        { transform: 'rotateY(0deg)' }, { transform: 'rotateY(0deg)', offset: mid }, { transform: 'rotateY(-180deg)' }
-      ], { duration: T, easing: 'ease-in-out' }));
-      fade.forEach(function (el) {
-        list.push(el.animate([{ opacity: 0 }, { opacity: 0, offset: mid + 0.12 }, { opacity: 1 }], { duration: T }));
-      });
-      return list;
+    /* --- Build: p runs 0 (blank) to .55 (fully sketched) to 1 (live) --- */
+    var DRAWN = 0.55, built = covers.map(function () { return 1; }), jobs = {}, ticking = false;
+    covers.forEach(function (c) {
+      var marks = c.querySelectorAll('.flow-sketch > *');
+      [].forEach.call(marks, function (m, i) { m.style.setProperty('--i', (i / marks.length).toFixed(3)); });
+    });
+    function setBuilt(i, p) {
+      built[i] = p;
+      var s = Math.min(1, p / DRAWN), w = Math.max(0, (p - DRAWN) / (1 - DRAWN)), st = covers[i].style;
+      st.setProperty('--s', s.toFixed(4)); st.setProperty('--wipe', w.toFixed(4)); st.setProperty('--beam', w > 0 && w < 1 ? 1 : 0);
+      if (i === active) syncBar();
     }
-
-    // Step inside: the screenshot swells to fill the screen while the open book is pulled into it.
-    // The new tab opens when the dive ends (~650ms), still inside the browser's user-activation window.
-    // A logo plate (no site screenshot) dives as a copy of the plate itself.
-    var DIVE_MS = 650;
-    function dive(dlg) {
-      var link = dlg.querySelector('.peek'), img = link && link.querySelector('img'), spread = dlg.querySelector('.spread');
-      if (!img || !canAnimate(dlg)) return null;
-      var plate = link.querySelector('.plate'), src = plate || img;
-      var r = src.getBoundingClientRect(), b = spread.getBoundingClientRect();
-      if (plate) { var e = plate.clientLeft; r = { left: r.left + e, top: r.top + e, width: r.width - 2 * e, height: r.height - 2 * e }; } // the ghost's ring stands in for the plate's border
-      var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var origin = (cx - b.left) + 'px ' + (cy - b.top) + 'px';
-      var ghost;
-      if (plate) {
-        ghost = plate.cloneNode(true);
-        ghost.className = 'plate dive'; ghost.setAttribute('aria-hidden', 'true');
-      } else {
-        ghost = document.createElement('img');
-        ghost.className = 'dive'; ghost.alt = ''; ghost.setAttribute('aria-hidden', 'true');
-        ghost.src = img.currentSrc || img.src;
-      }
-      var veil = document.createElement('div');
-      veil.className = 'veil'; veil.setAttribute('aria-hidden', 'true');
-      veil.style.setProperty('--cx', cx + 'px'); veil.style.setProperty('--cy', cy + 'px');
-      var from = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' };
-      ghost.style.cssText = 'left:' + from.left + ';top:' + from.top + ';width:' + from.width + ';height:' + from.height;
-      dlg.classList.add('diving');
-      dlg.appendChild(veil); dlg.appendChild(ghost);
-      var T = DIVE_MS, anims = [], done = false;
-      anims.push(spread.animate([
-        { transformOrigin: origin, transform: 'none', filter: 'none', opacity: 1 },
-        { transformOrigin: origin, transform: 'scale(1.03) rotate(.6deg)', filter: 'none', opacity: 1, offset: 0.15 },
-        { transformOrigin: origin, transform: 'scale(.55) rotate(-12deg)', filter: 'blur(1px)', opacity: 1, offset: 0.7 },
-        { transformOrigin: origin, transform: 'scale(.18) rotate(-24deg)', filter: 'blur(4px)', opacity: 0 }
-      ], { duration: T * 0.7, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
-      anims.push(veil.animate([{ opacity: 0 }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { duration: T, easing: 'ease-in', fill: 'forwards' }));
-      anims.push(ghost.animate([
-        { left: from.left, top: from.top, width: from.width, height: from.height, transform: 'none', boxShadow: '0 0 0 6px #FFFDF8, 0 30px 60px -20px rgba(0,0,0,.7)' },
-        { left: from.left, top: from.top, width: from.width, height: from.height, transform: 'scale(.92)', offset: 0.38 },
-        { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', transform: 'none', boxShadow: '0 0 0 0 #FFFDF8, 0 0 0 0 rgba(0,0,0,0)' }
-      ], { duration: T, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' }));
-      function clear() {
-        if (done) return;
-        done = true;
-        anims.forEach(function (x) { x.cancel(); });
-        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-        if (veil.parentNode) veil.parentNode.removeChild(veil);
-        dlg.classList.remove('diving');
-      }
-      return clear;
+    function syncBar() {
+      var v = Math.round(built[active] * 100);
+      bar.value = v;
+      bar.style.setProperty('--p', v + '%');
+      bar.setAttribute('aria-valuetext', v >= 100 ? 'Live' : v > DRAWN * 100 ? 'Going live' : 'Sketch');
     }
+    function build(i, from, ms, delay) {
+      setBuilt(i, from);
+      jobs[i] = { from: from, ms: ms, start: performance.now() + (delay || 0) };
+      if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+    }
+    function tick(now) {
+      Object.keys(jobs).forEach(function (i) {
+        var j = jobs[i], t = Math.min(1, Math.max(0, (now - j.start) / j.ms));
+        setBuilt(+i, j.from + (1 - j.from) * t);
+        if (t >= 1) delete jobs[i];
+      });
+      ticking = Object.keys(jobs).length > 0;
+      if (ticking) requestAnimationFrame(tick);
+    }
+    bar.addEventListener('input', function () { delete jobs[active]; setBuilt(active, bar.value / 100); });
 
-    books.forEach(function (spine) {
-      var dlg = document.getElementById(spine.dataset.book);
-      if (!dlg) return;
-      var running = [], closing = false, undive = null, lastPeek = 0, peekTimer = 0;
-      function stop() {
-        running.forEach(function (x) { x.cancel(); }); running = [];
-        if (peekTimer) { clearTimeout(peekTimer); peekTimer = 0; }
-        if (undive) { undive(); undive = null; }
-      }
-      function finish() { dlg.close(); }
-      function shut() {
-        if (closing || !dlg.open) return;
-        closing = true;
-        stop();
-        if (!canAnimate(dlg)) { finish(); return; }
-        running = openAnim(dlg, spine).map(function (x) { x.effect.updateTiming({ fill: 'both' }); x.playbackRate = 1.6; x.reverse(); return x; });
-        running[0].finished.then(finish, function () {});
-      }
-      spine.addEventListener('click', function () {
-        if (dlg.open) return;
-        closing = false;
-        spine.classList.add('out');
-        document.documentElement.classList.add('tome-open');
-        dlg.showModal();
-        var img = dlg.querySelector('img');
-        if (img && img.loading === 'lazy') img.loading = 'eager';
-        if (canAnimate(dlg)) running = openAnim(dlg, spine);
+    /* --- Tilt --- */
+    function centerOf(i) { return slides[i].offsetLeft + slides[i].offsetWidth / 2 - track.clientWidth / 2; }
+    function layout() {
+      var step = slides[0].offsetWidth, w = covers[0].offsetWidth, x = track.scrollLeft, best = 0, bestD = Infinity;
+      slides.forEach(function (li, i) {
+        var d = (centerOf(i) - x) / step, far = Math.abs(d), a = Math.min(1, far), side = d < 0 ? -1 : 1;
+        var shift = side * w * (a * 0.24 - Math.max(0, far - 1) * 0.25);
+        covers[i].style.transform = far < 0.004 ? 'none' :
+          'translateX(' + shift.toFixed(1) + 'px) perspective(' + (w * 2.2).toFixed(0) + 'px) translateZ(' + (-a * w * 0.32).toFixed(1) + 'px) rotateY(' + (-side * a * 54).toFixed(2) + 'deg)';
+        covers[i].style.setProperty('--dim', (a * 0.3 + Math.min(1, Math.max(0, far - 1)) * 0.2).toFixed(3));
+        li.style.zIndex = 100 - Math.round(far * 10);
+        if (far < bestD) { bestD = far; best = i; }
       });
-      // Screenshot (click, tap or Enter): play the dive, then open the site when it ends.
-      // The open is scheduled from this click handler so it stays inside the user-activation window.
-      // Links with target="_blank" open a new tab; links without it continue in this tab.
-      var peek = dlg.querySelector('.peek');
-      if (peek) peek.addEventListener('click', function (e) {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // let the browser handle modified clicks
-        e.preventDefault();
-        if (closing || Date.now() - lastPeek < 900) return; // no double tabs on a double click
-        lastPeek = Date.now();
-        stop();
-        function go() {
-          peekTimer = 0;
-          if (peek.target !== '_blank') { location.assign(peek.href); return; } // keep the dive on screen until the page changes
-          var w = window.open(peek.href, '_blank');
-          if (w) { try { w.opener = null; } catch (err) {} }
-          if (undive) { undive(); undive = null; }
-          if (!w) location.assign(peek.href); // blocked: continue in this tab after the animation
-        }
-        if (!canAnimate(dlg)) { go(); return; }
-        undive = dive(dlg);
-        peekTimer = setTimeout(go, DIVE_MS);
+      if (target >= 0) { if (best === target && bestD < 0.02) target = -1; }
+      else if (best !== active) select(best);
+    }
+    var queued = false;
+    track.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; layout(); });
+    }, { passive: true });
+
+    /* --- Selection --- */
+    function select(i) {
+      active = i;
+      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
+      covers.forEach(function (c, k) {
+        c.tabIndex = k === i ? 0 : -1;
+        if (k === i) slides[k].removeAttribute('aria-hidden'); else slides[k].setAttribute('aria-hidden', 'true');
       });
-      // Back from a same-tab link: a page restored from the back/forward cache would still be mid-dive.
-      window.addEventListener('pageshow', function () {
-        if (peekTimer) { clearTimeout(peekTimer); peekTimer = 0; }
-        if (undive) { undive(); undive = null; }
-        lastPeek = 0;
-      });
-      dlg.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
-      dlg.querySelector('.tclose').addEventListener('click', shut);
-      // A click on the backdrop lands on the dialog element itself.
-      dlg.addEventListener('click', function (e) { if (e.target === dlg) shut(); });
-      dlg.addEventListener('close', function () {
-        stop(); closing = false;
-        spine.classList.remove('out');
-        document.documentElement.classList.remove('tome-open');
-        spine.focus();
+      skips[0].setAttribute('aria-disabled', i === 0);
+      skips[1].setAttribute('aria-disabled', i === last);
+      var t = tabs[i];
+      tablist.scrollTo({ left: t.offsetLeft - (tablist.clientWidth - t.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+      syncBar();
+    }
+    function goTo(i) {
+      i = Math.max(0, Math.min(last, i));
+      target = i;
+      clearTimeout(targetTimer);
+      targetTimer = setTimeout(function () { target = -1; layout(); }, 1200);
+      if (i !== active) select(i);
+      track.scrollTo({ left: centerOf(i), behavior: calm.matches ? 'auto' : 'smooth' });
+    }
+    function release() { target = -1; clearTimeout(targetTimer); }
+    ['wheel', 'touchstart'].forEach(function (n) { track.addEventListener(n, release, { passive: true }); });
+
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { goTo(i); }); });
+    tablist.addEventListener('keydown', function (e) {
+      var to = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      to = (to + slides.length) % slides.length;
+      goTo(to); tabs[to].focus({ preventScroll: true });
+    });
+    skips.forEach(function (b) { b.addEventListener('click', function () { goTo(active + (+b.dataset.step)); }); });
+
+    /* --- Mouse: click a side cover to bring it forward, or drag to flick through. The center cover is a link. --- */
+    var from = null, moved = false;
+    covers.forEach(function (c, i) {
+      c.addEventListener('click', function (e) {
+        if (moved || i !== active) e.preventDefault();
+        if (!moved && i !== active) goTo(i);
       });
     });
-    // Warm the screenshots once the shelf is near, so books open on a loaded page.
-    if ('IntersectionObserver' in window) {
-      var shelf = document.querySelector('.shelf');
+    track.addEventListener('pointerdown', function (e) {
+      moved = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      release();
+      from = { x: e.clientX, left: track.scrollLeft, v: 0, px: e.clientX };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!from) return;
+      if (!moved && Math.abs(e.clientX - from.x) < 6) return;
+      moved = true;
+      flow.classList.add('drag');
+      from.v = from.v * 0.6 + (e.clientX - from.px) * 0.4; from.px = e.clientX;
+      track.scrollLeft = from.left - (e.clientX - from.x);
+    });
+    function drop() {
+      if (!from) return;
+      var v = from.v; from = null;
+      if (!moved) return;
+      var at = track.scrollLeft - v * 8, near = 0;
+      slides.forEach(function (li, i) { if (Math.abs(centerOf(i) - at) < Math.abs(centerOf(near) - at)) near = i; });
+      goTo(near);
+      setTimeout(function () { flow.classList.remove('drag'); }, 500); // let the glide finish before snapping is back on
+    }
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', drop);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* --- "What's in it" stays open or closed as you move between projects --- */
+    details.forEach(function (d) {
+      d.querySelector('summary').addEventListener('click', function (e) {
+        e.preventDefault();
+        var open = !d.open;
+        details.forEach(function (x) { x.open = open; });
+      });
+    });
+
+    /* --- Start --- */
+    flow.classList.add('ready');
+    function recenter() { track.scrollTo({ left: centerOf(active), behavior: 'auto' }); layout(); }
+    select(active);
+    recenter();
+    window.addEventListener('resize', function () { release(); recenter(); });
+    window.addEventListener('load', recenter);
+
+    // Once, when the covers come into view: the center page is drawn, goes live, and the rest follow outward.
+    if (!calm.matches && 'IntersectionObserver' in window) {
+      covers.forEach(function (c, i) { setBuilt(i, i === active ? 0 : DRAWN); });
       var io = new IntersectionObserver(function (en) {
         if (!en[0].isIntersecting) return;
         io.disconnect();
-        document.querySelectorAll('.tome img').forEach(function (i) { var w = new Image(); w.src = i.currentSrc || i.src; });
-      }, { rootMargin: '400px' });
-      io.observe(shelf);
+        var first = active;
+        covers.forEach(function (c, i) {
+          var img = c.querySelector('img');
+          img.loading = 'eager';
+          if (i === first) build(i, 0, 2600);
+          else build(i, DRAWN, 900, 2100 + 260 * Math.abs(i - first));
+        });
+      }, { threshold: 0.3 });
+      io.observe(track);
     }
-  }
+  })();
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();

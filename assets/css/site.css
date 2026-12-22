@@ -633,130 +633,85 @@ main:has(> .band:last-child) + .ftr{border-top:0}
 @media (max-width:760px){.ftr .fcontact{grid-column:1/-1}}
 @media (max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
-/* ---------- Work: bookshelf of sites we've built ---------- */
-.shelf{position:relative;margin-bottom:clamp(24px,3vw,40px)}
-.books{list-style:none;margin:0;padding:20px 2px 0;display:flex;align-items:flex-end;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.books::-webkit-scrollbar{display:none}
-.books li{flex:none;scroll-snap-align:start}
-.shelf::after{content:"";display:block;height:10px;background:linear-gradient(180deg,#1C2C4E,#0C1834);border-top:1px solid rgba(200,208,220,.22);box-shadow:0 16px 28px -14px rgba(0,0,0,.75)}
-.book{position:relative;display:flex;flex-direction:column;align-items:center;width:var(--bw,80px);height:var(--bh,290px);padding:14px 0 16px;margin:0;border:0;border-radius:3px 3px 0 0;cursor:pointer;font:inherit;color:#EEF2F7;
-  background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,0) 16%,rgba(255,255,255,.07) 46%,rgba(0,0,0,0) 80%,rgba(0,0,0,.4)),linear-gradient(180deg,var(--bk2,var(--bk)),var(--bk));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(0,0,0,.25);
-  transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s,filter .32s,opacity .32s}
-.book::before,.book::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--band);box-shadow:0 6px 0 var(--band);opacity:.9}
-.book::before{top:42px}
-.book::after{bottom:30px}
-.book .bn{font-size:11px;font-weight:600;font-stretch:112%;letter-spacing:.14em;color:var(--band)}
-.book .bt{writing-mode:vertical-rl;margin:auto 0;white-space:nowrap;font-size:13.5px;font-weight:640;font-stretch:112%;letter-spacing:.08em;text-transform:uppercase}
-.books::after{content:"";flex:none;width:10px;height:118px;margin-left:3px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#2A3A5E,#1A2847);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-@media (hover:hover){
-  .book:hover{transform:translateY(-12px);filter:brightness(1.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px var(--band),0 18px 30px -16px rgba(0,0,0,.8)}
-}
-.book:focus-visible{outline:2px solid var(--signal);outline-offset:3px;transform:translateY(-12px);filter:brightness(1.18)}
-.book.out{transform:translateY(-34px);opacity:.3;filter:none}
-.shelf-after{margin-top:0}
+/* ---------- Work: cover flow of what we've built ----------
+   Replaces everything in site.css from the "Work: bookshelf" comment (line 636) to the end of the file. */
+.case{scroll-margin-top:calc(var(--hh) + 20px)} /* kept from the old block: the Contrackr case study on /forward-engineering/ uses it */
 
-/* The opened book (native modal dialog): a hardcover board in the book's color, two cream pages and a center gutter */
-.tome{--paper:#F7F2E6;--paper2:#EDE5D3;--edge:#D9CEB7;--ink:#2B2620;--ink2:#5C5245;--inkm:#7A6E5D;
-  padding:0;border:0;background:transparent;color:var(--ink2);width:min(1000px,calc(100vw - 48px));max-width:none;max-height:none;overflow:visible}
-.tome::backdrop{background:rgba(4,10,24,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.tome ::selection{background:#E8D9B0;color:var(--ink)}
-.tome :focus-visible{outline-color:#2456B8}
-html.tome-open{overflow:hidden}
-.spread{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);perspective:2200px;padding:12px 20px 26px;border-radius:5px;
-  background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(255,255,255,.06)),var(--bk);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 40px 80px -30px rgba(0,0,0,.85),0 12px 24px -12px rgba(0,0,0,.6)}
-.pg{position:relative;padding:clamp(20px,2.4vw,32px);background-color:var(--paper);max-height:calc(100dvh - 60px)}
-/* Gutter: each page darkens toward the spine and curls up slightly. */
-.pl{display:flex;flex-direction:column;justify-content:center;border-radius:3px 0 0 3px;
-  background-image:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0) 6%,rgba(0,0,0,0) 82%,rgba(90,66,36,.08) 93%,rgba(70,50,28,.24) 100%),radial-gradient(120% 90% at 30% 40%,var(--paper),var(--paper2));
-  box-shadow:inset 1px 0 0 rgba(120,96,60,.18),inset 0 -1px 0 rgba(120,96,60,.16)}
-.pr{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding-right:clamp(48px,4.6vw,64px);border-radius:0 3px 3px 0;
-  background-image:linear-gradient(270deg,rgba(255,255,255,.5),rgba(255,255,255,0) 6%,rgba(0,0,0,0) 82%,rgba(90,66,36,.08) 93%,rgba(70,50,28,.26) 100%),radial-gradient(120% 90% at 70% 40%,var(--paper),var(--paper2));
-  box-shadow:inset -1px 0 0 rgba(120,96,60,.18),inset 0 -1px 0 rgba(120,96,60,.16)}
-/* Page block under both pages: stacked paper edges, each layer a step further out and a shade darker,
-   show on both outer sides and along the bottom (top stays flush). It lives on the left page so it fades with the pages. */
-.pl::before{content:"";position:absolute;z-index:-1;top:0;left:0;bottom:0;width:200%;border-radius:3px;pointer-events:none;
-  box-shadow:0 1px 0 1px #E4D9C3,0 2px 0 2px #FAF6EC,0 3px 0 3px #D3C6AA,0 4px 0 4px #F2EBDC,0 5px 0 5px #C8B99B,0 6px 0 6px #E9E0CC,0 7px 0 7px #B8A787,0 8px 1px 8px #9A896A,0 14px 18px 6px rgba(0,0,0,.45)}
-/* The spine crease (on the left page, which never scrolls, so it fades with the pages while the book is closed). */
-.pl::after{content:"";position:absolute;z-index:1;top:0;bottom:0;right:-1px;width:2px;background:linear-gradient(180deg,rgba(60,42,22,.12),rgba(60,42,22,.32) 50%,rgba(60,42,22,.12));pointer-events:none}
-.pr .tag{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex:none;font-size:13px;font-weight:560;letter-spacing:.1em;text-transform:uppercase;color:var(--inkm)}
-.pr .tag::before{content:"";width:18px;height:2px;background:var(--band);box-shadow:0 0 0 .5px rgba(43,38,32,.25)}
-.pr h3{margin-bottom:12px;color:var(--ink)}
-.pr p{font-size:16.5px;line-height:1.6;color:var(--ink2)}
-/* Centered while it fits; if the right page has to scroll, its top stays reachable. */
-.pr>.tag{margin-top:auto}
-.pr>.visit{margin-bottom:auto}
-.visit{align-self:flex-start;display:inline-flex;gap:6px;margin-top:4px;font-size:15px;font-weight:600;font-stretch:108%;color:var(--ink);text-decoration-color:rgba(43,38,32,.4)}
-.visit:hover{text-decoration-color:var(--ink)}
-/* The screenshot is a plate tipped onto the left page; clicking it dives into the site. */
-.peek{position:relative;display:block;color:var(--ink);text-decoration:none;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
-.peek img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:6px solid #FFFDF8;outline:1px solid rgba(60,45,25,.18);box-shadow:0 1px 2px rgba(60,45,25,.18),0 10px 22px -12px rgba(60,45,25,.5);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
-.peek .hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--inkm);transition:color .2s}
-.peek:focus-visible{outline:2px solid #2456B8;outline-offset:4px}
-@media (hover:hover){
-  .peek:hover img{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 1px 2px rgba(60,45,25,.18),0 18px 30px -14px rgba(60,45,25,.55)}
-  .peek:hover .hint{color:var(--ink)}
-}
-.cover{position:absolute;top:0;bottom:0;left:50%;width:50%;z-index:2;transform-origin:left center;transform:rotateY(-180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:28px;border-radius:0 5px 5px 0;
-  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 7%),var(--bk)}
-.cover span{color:#EEF2F7;font-size:var(--s3);font-weight:640;font-stretch:112%;letter-spacing:-.01em;text-align:center;padding:14px 0;border-top:2px solid var(--band);border-bottom:2px solid var(--band)}
-.tclose{position:absolute;top:22px;right:24px;z-index:3;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:rgba(43,38,32,.06);color:var(--ink);cursor:pointer;transition:background .2s}
-.tclose:hover{background:rgba(43,38,32,.13)}
-.tclose span::before,.tclose span::after{content:"";position:absolute;left:11px;right:11px;top:18px;height:2px;background:currentColor;transform:rotate(45deg)}
-.tclose span::after{transform:rotate(-45deg)}
-/* Dive: a copy of the screenshot swells to fill the screen while the book is pulled into it. */
-.tome .dive{position:fixed;z-index:5;margin:0;object-fit:cover;object-position:top;pointer-events:none;background:#fff;box-shadow:0 0 0 6px #FFFDF8,0 30px 60px -20px rgba(0,0,0,.7)}
-.tome .veil{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at var(--cx,50%) var(--cy,50%),rgba(4,10,24,.35),rgba(4,10,24,.96) 70%)}
-.tome.diving{overflow:hidden}
-.tome.diving .spread{will-change:transform,filter,opacity}
-/* Customer Projects: a second shelf label, and a brand plate (logo on graphite) in place of a site screenshot. */
-.shelf-label{margin:0 0 4px;font-size:var(--s4)}
-.tome .plate{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/10;padding:0;border:6px solid #FFFDF8;outline:1px solid rgba(60,45,25,.18);
-  background:linear-gradient(rgba(255,178,36,.06) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,178,36,.06) 1px,transparent 1px) 0 0/28px 28px,radial-gradient(ellipse at 50% 50%,rgba(255,178,36,.16),transparent 62%),#0E0F12;
-  box-shadow:0 1px 2px rgba(60,45,25,.18),0 10px 22px -12px rgba(60,45,25,.5);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
-.tome .plate img{display:block;width:73%;height:auto;aspect-ratio:auto;border:0;outline:0;box-shadow:none;transform:none;transition:none}
-.tome .dive.plate{border:0;outline:0}
-@media (hover:hover){
-  .tome .peek:hover .plate{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 1px 2px rgba(60,45,25,.18),0 18px 30px -14px rgba(60,45,25,.55)}
-}
-@media (max-width:760px){.tome .plate{border-width:3px}}
-.case{scroll-margin-top:calc(var(--hh) + 20px)}
+#work{overflow:hidden;overflow:clip}
+#work .head{margin-bottom:clamp(12px,1.2vw,18px)}
+.flow{--w:min(640px,76vw,max(420px,62vh))}
+
+/* Project names: the track list */
+.flow-tabs{position:relative;display:flex;gap:clamp(18px,2.4vw,36px);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.flow-tabs::-webkit-scrollbar{display:none}
+.flow-tabs button{flex:none;min-height:48px;padding:0;border:0;background:none;color:var(--steel);font:inherit;font-size:16px;font-weight:540;cursor:pointer;white-space:nowrap;box-shadow:inset 0 0 0 var(--signal);transition:color .2s,box-shadow .2s}
+.flow-tabs button:hover{color:var(--ice)}
+.flow-tabs [aria-selected=true]{color:var(--ice);box-shadow:inset 0 -2px 0 var(--signal)}
+.flow-tabs button:focus-visible{outline-offset:-3px}
+
+/* Covers. Without JavaScript this is a plain strip you can scroll sideways; .ready turns it into cover flow. */
+.flow-track{position:relative;list-style:none;margin:0;display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:clamp(24px,3vw,40px) calc(50% - var(--w)/2) calc(var(--w)*.13)}
+.flow-track::-webkit-scrollbar{display:none}
+.flow-track li{position:relative;flex:none;width:var(--w);display:flex;justify-content:center;scroll-snap-align:center}
+.flow.ready{--step:calc(var(--w)*.46)}
+.flow.ready .flow-track{gap:0;padding-left:calc(50% - var(--step)/2);padding-right:calc(50% - var(--step)/2)}
+.flow.ready li{width:var(--step)}
+.flow.drag .flow-track{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.flow-cover{position:relative;flex:none;display:block;width:var(--w);color:var(--ice);text-decoration:none;-webkit-tap-highlight-color:transparent;
+  -webkit-box-reflect:below 4px linear-gradient(transparent 80%,rgba(0,0,0,.3))} /* Firefox skips the reflection */
+.flow-cover:focus-visible{outline-offset:6px}
+.flow-face{--c:var(--chamfer);position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#0B1730;
+  clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.flow-face>img{width:100%;height:100%;object-fit:cover;object-position:top}
+.flow-face::after{content:"";position:absolute;inset:0;background:var(--abyss);opacity:var(--dim,0);pointer-events:none}
+
+/* Contrackr has no public site to show, so its cover is the feed: sources in, one tool out */
+.flow-plate{position:absolute;inset:0;background:radial-gradient(ellipse at 68% 50%,rgba(255,178,36,.15),transparent 60%),#0E0F12}
+.flow-plate svg{position:absolute;inset:0;width:100%;height:100%;font-family:var(--f);font-weight:560}
+.flow-plate img{position:absolute;left:44.4%;top:50%;width:50%;height:auto;transform:translateY(-50%)}
+
+/* The build: --s draws the sketch (0 to 1), --wipe uncovers the finished page (0 to 1). site.js sets both. */
+.flow-sketch{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8DB9FF;stroke-width:.36;
+  background:linear-gradient(rgba(111,168,255,.09) 1px,transparent 1px) 0 0/100% 5%,linear-gradient(90deg,rgba(111,168,255,.09) 1px,transparent 1px) 0 0/3.125% 100%,#0B1730;
+  clip-path:inset(0 0 0 calc(var(--wipe,1)*100%))}
+.flow-sketch>*{stroke-dasharray:1 1;stroke-dashoffset:calc(1 - clamp(0,var(--s,1)*1.6 - var(--i,0)*.6,1))}
+.flow-face::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:calc(var(--wipe,1)*100%);width:2px;margin-left:-1px;background:#DCE9FF;box-shadow:0 0 18px 4px var(--signal);opacity:var(--beam,0)}
+
+/* Transport: skip, scrub, skip */
+.flow-bar{display:flex;align-items:center;gap:12px;width:min(var(--w),calc(100% - 2*var(--px)));margin:0 auto;font-size:14.5px;color:var(--steel)}
+.flow-skip{flex:none;width:44px;height:44px;padding:11px;border:0;background:none;color:var(--ice);cursor:pointer;transition:color .2s}
+.flow-skip svg{display:block;width:22px;height:22px;fill:currentColor}
+.flow-skip:hover{color:var(--signal)}
+.flow-skip[aria-disabled=true]{color:var(--muted);opacity:.45;cursor:default}
+.flow-bar input{--p:100%;flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.flow-bar input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--signal) var(--p),rgba(200,208,220,.28) var(--p))}
+.flow-bar input::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--signal) var(--p),rgba(200,208,220,.28) var(--p))}
+.flow-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border:0;border-radius:0;background:var(--ice);transform:rotate(45deg)}
+.flow-bar input::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:0;background:var(--ice);transform:rotate(45deg)}
+
+/* Caption: every panel shares one grid cell, so switching projects never moves the page */
+.flow-panels{margin-top:clamp(12px,1.2vw,18px)}
+.flow-panel{display:none;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px clamp(24px,5vw,72px);align-items:start}
+.flow-panel.on{display:grid}
+.flow.ready .flow-panels{display:grid}
+.flow.ready .flow-panel{display:grid;grid-area:1/1;visibility:hidden}
+.flow.ready .flow-panel.on{visibility:visible}
+.flow-panel p{margin:0}
+.flow-kind{margin-top:8px!important;font-size:16px;color:var(--muted)}
+.flow-more{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 28px;margin-top:18px}
+.flow-more details{flex:1 1 280px}
+.flow-more summary{display:inline-flex;align-items:center;gap:10px;min-height:52px;color:var(--ice);font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+.flow-more summary::-webkit-details-marker{display:none}
+.flow-more summary::after{content:"";width:8px;height:8px;margin-top:-4px;border-right:2px solid var(--signal);border-bottom:2px solid var(--signal);transform:rotate(45deg);transition:transform .25s,margin .25s}
+.flow-more details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.flow-more .checks{padding:6px 0 4px;gap:8px}
+.flow-more .checks li{font-size:16px}
 
 @media (max-width:760px){
-  .books{gap:5px;padding-top:22px;margin:0 calc(-1*var(--px));padding-left:var(--px);padding-right:var(--px);scroll-padding-left:var(--px)}
-  .book{width:calc(var(--bw,80px)*.84);height:calc(var(--bh,290px)*.86)}
-  .book .bt{font-size:12px;letter-spacing:.06em}
-  .book::before{top:38px}
-  .book::after{bottom:24px}
-  .books::after{height:96px}
-}
-/* Phones: the same horizontal two-page spread, sized down and centered; the right page scrolls a little if it has to. */
-@media (max-width:760px){
-  .tome{width:calc(100vw - 16px);max-width:600px;}
-  .spread{perspective:1300px;padding:8px 12px 18px;border-radius:4px}
-  .pg{max-height:calc(100dvh - 48px)}
-  .pl{padding:12px 9px 12px 10px}
-  .pl::before{box-shadow:0 1px 0 1px #E4D9C3,0 2px 0 2px #F7F1E4,0 3px 0 3px #CFC1A4,0 4px 0 4px #EDE5D2,0 5px 0 5px #BCAC8C,0 6px 1px 6px #9F8E6E,0 10px 12px 3px rgba(0,0,0,.45)}
-  .pr{padding:38px 10px 12px 11px}
-  .peek img{border-width:3px}
-  .peek .hint{gap:4px;margin-top:8px;font-size:10px;letter-spacing:.08em}
-  .pr .tag{gap:6px;margin-bottom:6px;font-size:9.5px;letter-spacing:.06em;line-height:1.3}
-  .pr .tag::before{flex:none;width:10px}
-  .pr h3{font-size:17px;margin-bottom:6px}
-  .pr p{font-size:12.5px;line-height:1.45}
-  .visit{font-size:13px}
-  .tclose{top:14px;right:18px;width:28px;height:28px;background:#ECE4D2}
-  .tclose:hover{background:#E2D8C3}
-  .tclose span::before,.tclose span::after{left:8px;right:8px;top:13px}
-  .cover{padding:12px;border-radius:0 4px 4px 0}
-  .cover span{font-size:17px;padding:8px 0}
-}
-/* Short screens (phones held sideways): tighter pages so the spread fits the height. */
-@media (min-width:761px) and (max-height:560px){
-  .pg{padding:16px 20px;max-height:calc(100dvh - 44px)}
-  .pr{padding-right:52px}
-  .pr h3{font-size:22px;margin-bottom:8px}
-  .pr p{font-size:14px;line-height:1.5}
-  .peek .hint{margin-top:8px}
+  .flow-panel{grid-template-columns:minmax(0,1fr)}
+  .flow-kind{margin-top:4px!important;font-size:15px}
+  .flow-more{gap:4px 24px;margin-top:14px}
+  .flow-bar{gap:8px;width:calc(100% - 24px)}
+  .flow-plate text{font-size:4.8px}
 }
