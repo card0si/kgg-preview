@@ -760,21 +760,3 @@ html.tome-open{overflow:hidden}
   .pr p{font-size:14px;line-height:1.5}
   .peek .hint{margin-top:8px}
 }
-
-/* ---------- Cookie notice: a small plate with the same cut corner as the buttons ---------- */
-.consent{position:fixed;z-index:45;right:24px;bottom:24px;width:min(420px,calc(100vw - 24px));filter:drop-shadow(0 18px 30px rgba(2,6,16,.5));animation:rise .5s .3s cubic-bezier(.2,.7,.2,1) backwards}
-.consent[hidden]{display:none}
-.consent:focus{outline:0}
-.consent-in{position:relative;isolation:isolate;padding:20px 22px 20px;background:#3A4966;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
-.consent-in::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--panel);clip-path:polygon(0 0,calc(100% - 17.6px) 0,100% 17.6px,100% 100%,0 100%)}
-.consent p{margin:0 14px 14px 0;font-size:15px;line-height:1.45;color:var(--steel)}
-.consent a{white-space:nowrap}
-.consent-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.consent .btn{--c:10px;min-height:44px;padding:0 16px;font-size:15px;justify-content:center}
-.flegal button{font:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;transition:color .2s}
-.flegal button:hover{color:var(--ice);text-decoration:underline;text-underline-offset:3px}
-@media (max-width:760px){
-  .consent{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-  .consent-in{padding:16px 16px 16px}
-  .flegal button{padding:3px 0;font-size:13px}
-}
