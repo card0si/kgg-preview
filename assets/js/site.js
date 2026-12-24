@@ -3,7 +3,7 @@
   var burger = document.querySelector('.burger');
 
   // Header turns solid once the page scrolls past the top
-  var hasHero = !!document.querySelector('.hero,.phero');
+  var hasHero = !!document.querySelector('.bhero,.phero');
   function onScroll() { hdr.classList.toggle('solid', !hasHero || window.scrollY > 24); }
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -20,37 +20,93 @@
     });
   }
 
-  // Fit the hero and the domain cards on the first screen (desktop). If the cards would
-  // end below the fold, shrink the brand title step by step until they fit.
-  var hero = document.querySelector('.hero'), doms = document.querySelector('.domains');
-  var brand = hero && hero.querySelector('.brandname');
-  function fit() {
-    if (!hero || !doms || !brand) return;
-    brand.style.fontSize = '';
-    if (window.innerWidth < 901) return;
-    var base = parseFloat(getComputedStyle(brand).fontSize), size = base;
-    for (var i = 0; i < 12; i++) {
-      var over = doms.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
-      if (over <= 0 || size <= 40) break;
-      size = Math.max(40, size - Math.max(4, over / 2.2));
-      brand.style.fontSize = size + 'px';
+  // Tabs: any [data-tabs] block. Without JavaScript every panel is simply shown.
+  document.documentElement.classList.add('js');
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = [].slice.call(root.querySelectorAll('[role=tab]')), list = root.querySelector('[role=tablist]');
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+    list.hidden = false;
+    panels.forEach(function (p, i) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); });
+    function pick(i, focus) {
+      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i; });
+      if (focus) tabs[i].focus();
     }
-  }
-  fit();
-  window.addEventListener('resize', fit);
-  window.addEventListener('load', fit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-
-  // Domain selector: the first panel starts open so the row never looks collapsed
-  var domains = document.querySelectorAll('.domain');
-  if (domains.length) {
-    var box = domains[0].parentElement;
-    domains[0].classList.add('on');
-    domains.forEach(function (d) {
-      d.addEventListener('mouseenter', function () { domains.forEach(function (x) { x.classList.toggle('on', x === d); }); });
-      d.addEventListener('focus', function () { domains.forEach(function (x) { x.classList.toggle('on', x === d); }); });
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { pick(i); }); });
+    list.addEventListener('keydown', function (e) {
+      var now = tabs.indexOf(document.activeElement), to = { ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (now < 0 || to === undefined) return;
+      e.preventDefault(); pick((to + tabs.length) % tabs.length, true);
     });
-    box.addEventListener('mouseleave', function () { /* keep last hovered open */ });
+    // A link such as /digital-marketing/#chatgpt opens that tab
+    function fromHash() {
+      var i = panels.map(function (p) { return '#' + p.id; }).indexOf(location.hash);
+      if (i >= 0) { pick(i); root.scrollIntoView(); }
+    }
+    pick(0); fromHash();
+    window.addEventListener('hashchange', fromHash);
+  });
+
+  // Prices used by the price builder and the contact form. Keep in step with the tables in the HTML.
+  var PRICES = {
+    site: { one: ['One-page website', 495], five: ['Five-page website', 1495], ten: ['Ten-page website', 2995] },
+    care: { basic: ['Website management (Basic)', 49], plus: ['Website management (Plus)', 99] },
+    gbp: { setup: 295, month: 149 },
+    ads: { first: 399, next: 199, setup: 250, names: { google: 'Google Ads', meta: 'Facebook and Instagram ads', chatgpt: 'ChatGPT ads' } }
+  };
+  function money(v) { return '$' + v.toLocaleString('en-US'); }
+  // Turns a choice into lines and totals: pick = { site, care, add: ['gbp', 'google', 'meta', 'chatgpt'] }
+  function quote(pick) {
+    var once = [], month = [], ads = 0;
+    if (PRICES.site[pick.site]) once.push(PRICES.site[pick.site]);
+    if (PRICES.care[pick.care]) month.push(PRICES.care[pick.care]);
+    pick.add.forEach(function (k) {
+      if (k === 'gbp') {
+        once.push(['Google Business Profile setup', pick.site === 'five' || pick.site === 'ten' ? 0 : PRICES.gbp.setup]);
+        month.push(['Google Business Profile', PRICES.gbp.month]);
+      } else if (PRICES.ads.names[k]) {
+        once.push([PRICES.ads.names[k] + ' setup', PRICES.ads.setup]);
+        month.push([PRICES.ads.names[k], ads++ ? PRICES.ads.next : PRICES.ads.first]);
+      }
+    });
+    function sum(a) { return a.reduce(function (t, x) { return t + x[1]; }, 0); }
+    return { once: once, month: month, onceTotal: sum(once), monthTotal: sum(month) };
+  }
+
+  // Price builder (pricing page)
+  var est = document.querySelector('[data-estimate]');
+  if (est) {
+    var runEst = function () {
+      function v(n) { var c = est.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; }
+      var pick = { site: v('site'), care: v('care'), add: [].map.call(est.querySelectorAll('input[name=add]:checked'), function (c) { return c.value; }) };
+      var q = quote(pick);
+      est.querySelector('[data-once]').textContent = money(q.onceTotal);
+      est.querySelector('[data-month]').textContent = money(q.monthTotal);
+      var ul = est.querySelector('[data-lines]'); ul.textContent = '';
+      q.once.map(function (x) { return [x[0], x[1] ? money(x[1]) : 'Included']; }).concat(q.month.map(function (x) { return [x[0], money(x[1]) + '/mo']; })).forEach(function (x) {
+        var li = document.createElement('li');
+        x.forEach(function (t) { var s = document.createElement('span'); s.textContent = t; li.appendChild(s); });
+        ul.appendChild(li);
+      });
+      ul.hidden = !ul.children.length;
+      est.querySelector('[data-send]').href = '../contact/?' + ['site=' + pick.site, 'care=' + pick.care, 'add=' + pick.add.join('.')].join('&');
+    };
+    est.addEventListener('change', runEst);
+    runEst();
+  }
+
+  // Contact form: arriving from a price or package fills in the topic and a first draft of the message
+  var cform = document.getElementById('contact-form');
+  if (cform && location.search) {
+    var qs = new URLSearchParams(location.search), want = quote({ site: qs.get('site'), care: qs.get('care'), add: (qs.get('add') || '').split('.') });
+    var rows = want.once.concat(want.month.filter(function (m) { return !want.once.some(function (o) { return o[0].indexOf(m[0]) === 0; }); })).map(function (x) { return x[0].replace(/ setup$/, ''); });
+    if (rows.length) {
+      var totals = [want.onceTotal ? money(want.onceTotal) + ' one time' : '', want.monthTotal ? money(want.monthTotal) + ' a month' : ''].filter(Boolean).join(' and ');
+      cform.elements.message.value = 'I\'m interested in: ' + rows.join(', ') + ' (' + totals + ').\n\nMy business: ';
+      if (!qs.get('site')) cform.elements.topic.value = want.month.length && !qs.get('add') ? 'Website management' : 'Digital marketing';
+      var note = cform.querySelector('.prefilled');
+      note.textContent = 'Your choice so far: ' + rows.join(', ') + '. ' + totals.charAt(0).toUpperCase() + totals.slice(1) + '. We added it to your message below.';
+      note.hidden = false;
+    }
   }
 
   // Contact form.
@@ -134,185 +190,6 @@
     var a = e.target.closest && e.target.closest('a[href^="tel:" i]');
     if (a && window.gtag) window.gtag('event', 'phone_call_click');
   });
-
-  // Work: cover flow. The track is a native scroller (swipe, trackpad, snap); this script tilts the covers by
-  // their distance from the center, keeps tabs and captions in step, and runs the sketch-to-live build.
-  // Replaces the "Work bookshelf" block in site.js (lines 138-304). Stays inside the file's outer function.
-  (function () {
-    var flow = document.querySelector('[data-flow]');
-    if (!flow) return;
-    var track = flow.querySelector('.flow-track'), slides = [].slice.call(track.children);
-    var covers = slides.map(function (li) { return li.querySelector('.flow-cover'); });
-    var tablist = flow.querySelector('.flow-tabs'), tabs = [].slice.call(tablist.children);
-    var panels = [].slice.call(flow.querySelectorAll('.flow-panel'));
-    var details = [].slice.call(flow.querySelectorAll('details'));
-    var bar = flow.querySelector('input[type=range]'), skips = [].slice.call(flow.querySelectorAll('.flow-skip'));
-    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var active = +flow.dataset.start || 0, last = slides.length - 1;
-    var target = -1, targetTimer = 0; // index being scrolled to by a click, so covers passed on the way don't flash up
-
-    /* --- Build: p runs 0 (blank) to .55 (fully sketched) to 1 (live) --- */
-    var DRAWN = 0.55, built = covers.map(function () { return 1; }), jobs = {}, ticking = false;
-    covers.forEach(function (c) {
-      var marks = c.querySelectorAll('.flow-sketch > *');
-      [].forEach.call(marks, function (m, i) { m.style.setProperty('--i', (i / marks.length).toFixed(3)); });
-    });
-    function setBuilt(i, p) {
-      built[i] = p;
-      var s = Math.min(1, p / DRAWN), w = Math.max(0, (p - DRAWN) / (1 - DRAWN)), st = covers[i].style;
-      st.setProperty('--s', s.toFixed(4)); st.setProperty('--wipe', w.toFixed(4)); st.setProperty('--beam', w > 0 && w < 1 ? 1 : 0);
-      if (i === active) syncBar();
-    }
-    function syncBar() {
-      var v = Math.round(built[active] * 100);
-      bar.value = v;
-      bar.style.setProperty('--p', v + '%');
-      bar.setAttribute('aria-valuetext', v >= 100 ? 'Live' : v > DRAWN * 100 ? 'Going live' : 'Sketch');
-    }
-    function build(i, from, ms, delay) {
-      setBuilt(i, from);
-      jobs[i] = { from: from, ms: ms, start: performance.now() + (delay || 0) };
-      if (!ticking) { ticking = true; requestAnimationFrame(tick); }
-    }
-    function tick(now) {
-      Object.keys(jobs).forEach(function (i) {
-        var j = jobs[i], t = Math.min(1, Math.max(0, (now - j.start) / j.ms));
-        setBuilt(+i, j.from + (1 - j.from) * t);
-        if (t >= 1) delete jobs[i];
-      });
-      ticking = Object.keys(jobs).length > 0;
-      if (ticking) requestAnimationFrame(tick);
-    }
-    bar.addEventListener('input', function () { delete jobs[active]; setBuilt(active, bar.value / 100); });
-
-    /* --- Tilt --- */
-    function centerOf(i) { return slides[i].offsetLeft + slides[i].offsetWidth / 2 - track.clientWidth / 2; }
-    function layout() {
-      var step = slides[0].offsetWidth, w = covers[0].offsetWidth, x = track.scrollLeft, best = 0, bestD = Infinity;
-      slides.forEach(function (li, i) {
-        var d = (centerOf(i) - x) / step, far = Math.abs(d), a = Math.min(1, far), side = d < 0 ? -1 : 1;
-        var shift = side * w * (a * 0.24 - Math.max(0, far - 1) * 0.25);
-        covers[i].style.transform = far < 0.004 ? 'none' :
-          'translateX(' + shift.toFixed(1) + 'px) perspective(' + (w * 2.2).toFixed(0) + 'px) translateZ(' + (-a * w * 0.32).toFixed(1) + 'px) rotateY(' + (-side * a * 54).toFixed(2) + 'deg)';
-        covers[i].style.setProperty('--dim', (a * 0.3 + Math.min(1, Math.max(0, far - 1)) * 0.2).toFixed(3));
-        li.style.zIndex = 100 - Math.round(far * 10);
-        if (far < bestD) { bestD = far; best = i; }
-      });
-      if (target >= 0) { if (best === target && bestD < 0.02) target = -1; }
-      else if (best !== active) select(best);
-    }
-    var queued = false;
-    track.addEventListener('scroll', function () {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(function () { queued = false; layout(); });
-    }, { passive: true });
-
-    /* --- Selection --- */
-    function select(i) {
-      active = i;
-      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
-      panels.forEach(function (p, k) { p.classList.toggle('on', k === i); });
-      covers.forEach(function (c, k) {
-        c.tabIndex = k === i ? 0 : -1;
-        if (k === i) slides[k].removeAttribute('aria-hidden'); else slides[k].setAttribute('aria-hidden', 'true');
-      });
-      skips[0].setAttribute('aria-disabled', i === 0);
-      skips[1].setAttribute('aria-disabled', i === last);
-      var t = tabs[i];
-      tablist.scrollTo({ left: t.offsetLeft - (tablist.clientWidth - t.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
-      syncBar();
-    }
-    function goTo(i) {
-      i = Math.max(0, Math.min(last, i));
-      target = i;
-      clearTimeout(targetTimer);
-      targetTimer = setTimeout(function () { target = -1; layout(); }, 1200);
-      if (i !== active) select(i);
-      track.scrollTo({ left: centerOf(i), behavior: calm.matches ? 'auto' : 'smooth' });
-    }
-    function release() { target = -1; clearTimeout(targetTimer); }
-    ['wheel', 'touchstart'].forEach(function (n) { track.addEventListener(n, release, { passive: true }); });
-
-    tabs.forEach(function (t, i) { t.addEventListener('click', function () { goTo(i); }); });
-    tablist.addEventListener('keydown', function (e) {
-      var to = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      to = (to + slides.length) % slides.length;
-      goTo(to); tabs[to].focus({ preventScroll: true });
-    });
-    skips.forEach(function (b) { b.addEventListener('click', function () { goTo(active + (+b.dataset.step)); }); });
-
-    /* --- Mouse: click a side cover to bring it forward, or drag to flick through. The center cover is a link. --- */
-    var from = null, moved = false;
-    covers.forEach(function (c, i) {
-      c.addEventListener('click', function (e) {
-        if (moved || i !== active) e.preventDefault();
-        if (!moved && i !== active) goTo(i);
-      });
-    });
-    track.addEventListener('pointerdown', function (e) {
-      moved = false;
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      release();
-      from = { x: e.clientX, left: track.scrollLeft, v: 0, px: e.clientX };
-    });
-    window.addEventListener('pointermove', function (e) {
-      if (!from) return;
-      if (!moved && Math.abs(e.clientX - from.x) < 6) return;
-      moved = true;
-      flow.classList.add('drag');
-      from.v = from.v * 0.6 + (e.clientX - from.px) * 0.4; from.px = e.clientX;
-      track.scrollLeft = from.left - (e.clientX - from.x);
-    });
-    function drop() {
-      if (!from) return;
-      var v = from.v; from = null;
-      if (!moved) return;
-      var at = track.scrollLeft - v * 8, near = 0;
-      slides.forEach(function (li, i) { if (Math.abs(centerOf(i) - at) < Math.abs(centerOf(near) - at)) near = i; });
-      goTo(near);
-      setTimeout(function () { flow.classList.remove('drag'); }, 500); // let the glide finish before snapping is back on
-    }
-    window.addEventListener('pointerup', drop);
-    window.addEventListener('pointercancel', drop);
-    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
-
-    /* --- "What's in it" stays open or closed as you move between projects --- */
-    details.forEach(function (d) {
-      d.querySelector('summary').addEventListener('click', function (e) {
-        e.preventDefault();
-        var open = !d.open;
-        details.forEach(function (x) { x.open = open; });
-      });
-    });
-
-    /* --- Start --- */
-    flow.classList.add('ready');
-    function recenter() { track.scrollTo({ left: centerOf(active), behavior: 'auto' }); layout(); }
-    select(active);
-    recenter();
-    window.addEventListener('resize', function () { release(); recenter(); });
-    window.addEventListener('load', recenter);
-
-    // Once, when the covers come into view: the center page is drawn, goes live, and the rest follow outward.
-    if (!calm.matches && 'IntersectionObserver' in window) {
-      covers.forEach(function (c, i) { setBuilt(i, i === active ? 0 : DRAWN); });
-      var io = new IntersectionObserver(function (en) {
-        if (!en[0].isIntersecting) return;
-        io.disconnect();
-        var first = active;
-        covers.forEach(function (c, i) {
-          var img = c.querySelector('img');
-          img.loading = 'eager';
-          if (i === first) build(i, 0, 2600);
-          else build(i, DRAWN, 900, 2100 + 260 * Math.abs(i - first));
-        });
-      }, { threshold: 0.3 });
-      io.observe(track);
-    }
-  })();
 
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
