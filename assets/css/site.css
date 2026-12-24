@@ -1,6 +1,6 @@
 /* Kenton Global Group V3
    One type family (Archivo variable, width axis does the work).
-   Bold element: the bridge in the homepage hero. Everything else stays quiet. */
+   Image-led: the Roebling Bridge at dusk opens the site. Everything else stays quiet. */
 
 @font-face{font-family:"Archivo";src:url(../fonts/archivo-var.woff2) format("woff2-variations"),url(../fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:"Cinzel";src:url(../fonts/cinzel-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -446,55 +446,46 @@ main:has(> .band:last-child) + .ftr{border-top:0}
 
 /* ==========================================================================
    V3: websites, management, digital marketing
-   Rows, tables, tabs and dropdowns instead of card grids. One animation: the bridge in the home hero.
+   Rows, tables, tabs and dropdowns instead of card grids. One animation: the pages that lay themselves out beside each website size.
    ========================================================================== */
-:root{--lamp:#FFC977} /* customers: only used for the lights on the bridge and small echoes of it */
 .txt-link{font-weight:600}
 .center-note{max-width:100ch;margin:26px 0 0;font-size:16.5px}
 .sec>.wrap>h2+.lede{margin-top:14px}
 
-/* ---------- Home hero: headline over the bridge ---------- */
-.bhero{position:relative;isolation:isolate;overflow:hidden;padding-top:calc(var(--hh) + clamp(20px,4.4vh,48px));
-  background:linear-gradient(180deg,#081226 0%,#0D1F42 45%,#1B3F7A 100%)}
-.bhero-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,5vw,80px);align-items:end}
-.bhero h1{font-size:clamp(38px,min(5.3vw,9.4vh),80px);line-height:1;max-width:15ch}
-.bhero .lede{margin:0;color:#DCE3EC}
-.bhero .ctas{margin-top:20px}
-.bridge{position:relative;margin-top:clamp(0px,1vh,12px)}
-.bridge{--ch:clamp(300px,43vh,430px);--below:52px}
-.bridge canvas{position:relative;display:block;width:100%;height:var(--ch)}
-/* dusk glow above the deck line, river below it */
-.bridge::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:calc(var(--ch) - var(--below));background:linear-gradient(180deg,rgba(91,95,126,0) 45%,rgba(104,98,122,.75) 80%,rgba(176,126,98,.95) 100%)}
-.bridge::after{content:"";position:absolute;z-index:-1;inset:calc(var(--ch) - var(--below)) 0 0;background:linear-gradient(180deg,#16305F,#081226 85%)}
-.bridge noscript img{width:100%;height:320px;object-fit:cover}
-.bridge-ui{display:flex;align-items:center;justify-content:center;gap:18px 28px;flex-wrap:wrap;padding-bottom:26px;margin-top:-4px}
-.spans{border:0;margin:0;padding:0;display:flex}
-.spans label{position:relative;display:block;cursor:pointer}
-.spans input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.spans span{display:flex;align-items:baseline;gap:10px;padding:12px 22px;border:1px solid rgba(200,208,220,.34);margin-left:-1px;color:var(--ice);font-weight:600;font-size:16px;background:rgba(8,18,38,.55);transition:background .2s,color .2s}
-.spans b{font-weight:500;font-size:15px;color:var(--steel)}
-.spans label:hover span{background:rgba(238,242,247,.12)}
-.spans input:checked+span{background:var(--ice);color:var(--abyss)}
-.spans input:checked+span b{color:#3A4A60}
-.spans input:focus-visible+span{outline:2px solid var(--signal);outline-offset:3px;z-index:1;position:relative}
-.bridge-pause{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--steel);font:inherit;font-size:14.5px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(200,208,220,.4);text-underline-offset:4px}
-.bridge-pause:hover{color:var(--ice)}
-.bridge:not(.ready) .bridge-pause{display:none}
-@media (max-width:900px){.bhero-top{grid-template-columns:1fr;gap:16px;align-items:start}}
+/* ---------- Home hero: the Roebling Bridge at dusk ---------- */
+.hero{position:relative;min-height:86vh;min-height:86svh;display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;object-position:95% 35%}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(8,18,38,.86) 0%,rgba(8,18,38,.6) 38%,rgba(8,18,38,.08) 72%,rgba(8,18,38,.12) 100%),
+  linear-gradient(180deg,rgba(8,18,38,.5) 0%,rgba(8,18,38,0) 20%),
+  linear-gradient(0deg,rgba(8,18,38,.7) 0%,rgba(8,18,38,0) 30%)}
+.hero .wrap{width:100%;padding-top:calc(var(--hh) + 24px);padding-bottom:clamp(32px,5vh,60px)}
+.hero .brandname{font-size:clamp(48px,min(6.2vw,12vh),94px);line-height:.92;letter-spacing:-.04em;font-stretch:125%;font-weight:700;max-width:none;margin:0;color:var(--ice)}
+.hero .tag{margin:clamp(14px,2.4vh,24px) 0 0;font-size:clamp(24px,min(2.5vw,4.6vh),38px);line-height:1.14;font-weight:560;font-stretch:112%;letter-spacing:-.015em;color:var(--ice);max-width:22ch}
+.hero .lede{margin-top:14px;max-width:44ch;color:#DCE3EC}
+.hero .ctas{margin-top:clamp(18px,3vh,28px)}
+.hero-note{margin:14px 0 0;font-size:15.5px;color:#DCE3EC}
+.hero-note a{color:var(--ice)}
 @media (max-width:760px){
-  .bhero h1{font-size:clamp(36px,10.4vw,46px)}
-  .bhero .lede{font-size:17px}
-  .bridge{margin-top:10px}
-  .bridge{--ch:252px;--below:46px}
-  .bridge-ui{padding:0 var(--px) 20px;gap:4px}
-  .spans{width:100%}.spans label{flex:1}
-  .spans span{flex-direction:column;align-items:center;gap:0;padding:9px 4px;font-size:15px}
+  .hero{align-items:flex-end;min-height:92vh;min-height:92svh}
+  .hero>img{height:62%;object-position:72% 50%}
+  .hero::before{background:linear-gradient(0deg,#081226 0%,#081226 39%,rgba(8,18,38,.62) 52%,rgba(8,18,38,.08) 68%,rgba(8,18,38,.4) 100%)}
+  .hero .wrap{padding-bottom:32px}
+  .hero .brandname{font-size:clamp(40px,12vw,52px)}
+  .hero .tag{font-size:clamp(24px,6.6vw,30px)}
+  .hero .lede{font-size:17px;line-height:1.5}
 }
 
 /* ---------- Website sizes: one row each, details in a dropdown ---------- */
 .sizes{border-top:1px solid var(--line)}
-.size{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.35fr) auto;gap:10px clamp(20px,3vw,48px);align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
-.size .glyph{width:150px;height:64px}
+.size{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.35fr) auto;gap:10px clamp(20px,3vw,48px);align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.size .glyph{width:200px;height:104px;overflow:visible}
+/* The pages start as one stack and are laid out one by one when the row comes into view (and again on hover) */
+.js .glyph .pg{transform:translate(var(--dx),var(--dy));opacity:0}
+.js .glyph .pg:first-of-type{opacity:1}
+.js .glyph.in .pg{animation:lay .7s calc(var(--i)*.11s + .15s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes lay{0%{transform:translate(var(--dx),var(--dy));opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.js .glyph .pg,.js .glyph.in .pg{animation:none!important;transform:none;opacity:1}}
 .size h3{font-size:clamp(22px,2vw,28px)}
 .price{margin:6px 0 0;font-size:clamp(28px,2.6vw,38px);font-weight:660;font-stretch:108%;letter-spacing:-.02em;line-height:1.05;color:var(--ice)}
 .price small{font-size:15px;font-weight:450;letter-spacing:0;color:var(--muted)}
@@ -508,8 +499,8 @@ main:has(> .band:last-child) + .ftr{border-top:0}
 .more-in[open] summary::after,.drop[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .more-in .checks,.drop .checks{padding:4px 0 8px}
 @media (max-width:1000px){
-  .size{grid-template-columns:110px minmax(0,1fr);align-items:start}
-  .size .glyph{width:110px;height:48px;grid-row:1}
+  .size{grid-template-columns:125px minmax(0,1fr);align-items:start}
+  .size .glyph{width:125px;height:65px;grid-row:1}
   .size>.size-txt{grid-column:1/-1}
   .size>.btn{grid-column:1/-1;justify-self:start}
 }

@@ -1,12 +1,12 @@
 # Kenton Global Group website, V3
 
-A static site for GitHub Pages: plain HTML, one CSS file, two small JS files and self-hosted fonts. No build step.
+A static site for GitHub Pages: plain HTML, one CSS file, one small JS file and self-hosted fonts. No build step.
 
 ## Pages
 
 | Page | Path |
 |---|---|
-| Home (bridge, website sizes, marketing tabs, management, consulting) | `index.html` |
+| Home (website sizes, marketing tabs, management, consulting) | `index.html` |
 | Websites and website management | `web-development/` |
 | Digital Marketing | `digital-marketing/` |
 | Pricing and price builder | `pricing/` |
@@ -19,11 +19,11 @@ A static site for GitHub Pages: plain HTML, one CSS file, two small JS files and
 
 Prices are written into the HTML on `index.html`, `web-development/`, `digital-marketing/` and `pricing/`. The price builder and the contact form use the `PRICES` block in `assets/js/site.js`. Change both. Search the folder for the old number to find every place, including page descriptions and the schema on the homepage.
 
-When you change `site.css`, `site.js` or `bridge.js`, bump the `?v=` string on every page (currently `v3a`).
+When you change `site.css` or `site.js`, bump the `?v=` string on every page (currently `v3b`).
 
-## The bridge animation
+## Hero and animation
 
-`assets/js/bridge.js` draws the homepage bridge on a canvas. Each website page is a deck panel, and the lights are customers crossing to the business. It stops when off screen, has a pause button, and shows a still frame for visitors who prefer reduced motion.
+The homepage hero is the Roebling Bridge dusk photo (`assets/img/hero-roebling-dusk.webp`, with a 1200px version for smaller screens). The one animation is in the website sizes list: each size's pages lay themselves out from a stack when the row scrolls into view. It is CSS in `site.css`, started by `site.js`, and stays still for visitors who prefer reduced motion.
 
 ## Forms and analytics
 

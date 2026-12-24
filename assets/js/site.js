@@ -3,7 +3,7 @@
   var burger = document.querySelector('.burger');
 
   // Header turns solid once the page scrolls past the top
-  var hasHero = !!document.querySelector('.bhero,.phero');
+  var hasHero = !!document.querySelector('.hero,.phero');
   function onScroll() { hdr.classList.toggle('solid', !hasHero || window.scrollY > 24); }
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -44,6 +44,16 @@
     }
     pick(0); fromHash();
     window.addEventListener('hashchange', fromHash);
+  });
+
+  // Website sizes: lay the pages out when a row comes into view, and again on hover
+  document.querySelectorAll('.glyph').forEach(function (gl) {
+    function play() { gl.classList.remove('in'); void gl.getBoundingClientRect(); gl.classList.add('in'); }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { play(); io.disconnect(); } }, { threshold: 0.6 });
+      io.observe(gl);
+    } else gl.classList.add('in');
+    gl.addEventListener('mouseenter', function () { if (gl.classList.contains('in')) play(); });
   });
 
   // Prices used by the price builder and the contact form. Keep in step with the tables in the HTML.
