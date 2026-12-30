@@ -212,6 +212,12 @@
     if (a && window.gtag) window.gtag('event', 'phone_call_click');
   });
 
+  // count taps/clicks on Google Maps directions links
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="google.com/maps/dir"]');
+    if (a && window.gtag) window.gtag('event', 'directions_click', { link_url: a.href });
+  });
+
   var y = document.querySelector('[data-year]');
   if (y) y.textContent = new Date().getFullYear();
 })();

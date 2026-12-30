@@ -20,7 +20,7 @@ A static site for GitHub Pages: plain HTML, one CSS file, one small JS file and 
 
 Prices are written into the HTML on `index.html`, `web-development/`, `digital-marketing/`, `pricing/` and the three service pages, including page descriptions and schema. The price builder and the contact form use the `PRICES` block in `assets/js/site.js`. Change both. Search the folder for the old number to find every place, including page descriptions and the schema on the homepage.
 
-When you change `site.css` or `site.js`, bump the `?v=` string on every page (currently `v3c`).
+When you change `site.css` or `site.js`, bump the `?v=` string on every page (currently `v3d`).
 
 ## Hero and animation
 
@@ -30,7 +30,7 @@ The homepage hero is the Roebling Bridge dusk photo (`assets/img/hero-roebling-d
 
 - **Contact form:** posts to the lead server set in `LEAD_API` in `assets/js/site.js`, unchanged from V2. If that server can't be reached, the visitor is told the message didn't go through and is given the email and phone number.
 - **Prefill:** links such as `/contact/?site=five&care=basic&add=gbp.google` fill in the topic and message. `upgrade=1` adds the one-page upgrade note and `topic=consulting` selects consulting.
-- **Google Analytics 4:** `G-3QBPQLQYBP`, on every full page. Events: `phone_call_click` (phone link tapped), `generate_lead` (only when the lead server confirms a message) and `lead_form_error` (a message failed to send). Visiting `/thanks/` no longer counts as a lead.
+- **Google Analytics 4:** `G-3QBPQLQYBP`, on every full page. Events: `phone_call_click` (phone link tapped), `directions_click` (Google Maps directions link tapped; no page has one yet), `generate_lead` (only when the lead server confirms a message) and `lead_form_error` (a message failed to send). Visiting `/thanks/` no longer counts as a lead.
 
 ## Images
 
