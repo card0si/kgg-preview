@@ -98,7 +98,11 @@
         ul.appendChild(li);
       });
       ul.hidden = !ul.children.length;
-      est.querySelector('[data-send]').href = '../contact/?' + ['site=' + pick.site, 'care=' + pick.care, 'add=' + pick.add.join('.')].join('&');
+      // Upgrading from one page only makes sense with a five- or ten-page site. The credit is checked by hand, never deducted here.
+      var up = est.elements.upgrade, bigger = pick.site === 'five' || pick.site === 'ten';
+      up.disabled = !bigger; if (!bigger) up.checked = false;
+      var url = '../contact/?' + ['site=' + pick.site, 'care=' + pick.care, 'add=' + pick.add.join('.')].concat(up.checked ? 'upgrade=1' : []).join('&');
+      document.querySelectorAll('[data-send]').forEach(function (a) { a.href = url; });
     };
     est.addEventListener('change', runEst);
     runEst();
@@ -111,11 +115,14 @@
     var rows = want.once.concat(want.month.filter(function (m) { return !want.once.some(function (o) { return o[0].indexOf(m[0]) === 0; }); })).map(function (x) { return x[0].replace(/ setup$/, ''); });
     if (rows.length) {
       var totals = [want.onceTotal ? money(want.onceTotal) + ' one time' : '', want.monthTotal ? money(want.monthTotal) + ' a month' : ''].filter(Boolean).join(' and ');
-      cform.elements.message.value = 'I\'m interested in: ' + rows.join(', ') + ' (' + totals + ').\n\nMy business: ';
+      cform.elements.message.value = 'I\'m interested in: ' + rows.join(', ') + ' (' + totals + ').' + (qs.get('upgrade') ? '\n\nI\'m upgrading my one-page site. Please check the $495 credit.' : '') + '\n\nMy business: ';
       if (!qs.get('site')) cform.elements.topic.value = want.month.length && !qs.get('add') ? 'Website management' : 'Digital marketing';
       var note = cform.querySelector('.prefilled');
       note.textContent = 'Your choice so far: ' + rows.join(', ') + '. ' + totals.charAt(0).toUpperCase() + totals.slice(1) + '. We added it to your message below.';
       note.hidden = false;
+    } else if (qs.get('topic') === 'consulting') {
+      cform.elements.topic.value = 'Strategy or AI consulting';
+      cform.elements.message.value = 'I\'d like to talk about strategy or AI consulting.\n\nMy business: ';
     }
   }
 
@@ -173,17 +180,23 @@
       btn.disabled = true; btn.textContent = 'Sending...';
       var payload = { name: val('name'), organization: val('organization'), email: val('email'), phone: val('phone'), topic: val('topic'), message: val('message') };
       if (form.elements.botcheck) payload.botcheck = form.elements.botcheck.checked ? 'on' : '';
+      // Give up after 20 seconds so a sleeping lead server shows the email and phone fallback instead of hanging on "Sending..."
+      var stop = window.AbortController ? new AbortController() : null, timer = stop && setTimeout(function () { stop.abort(); }, 20000);
       fetch(LEAD_API + '/lead', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
+        signal: stop ? stop.signal : undefined, method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
       }).then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); }).then(function (res) {
+        clearTimeout(timer);
         var j = res.j || {};
         if (res.status === 200 && j.ok) {
           btn.textContent = 'Sent';
           showOk(confirmHtml(j.confirm_url));
+          if (window.gtag) window.gtag('event', 'generate_lead'); // a lead is only counted here, once the server confirms it; no personal data
           return;
         }
         throw new Error('not sent');
       }).catch(function () {
+        clearTimeout(timer);
+        if (window.gtag) window.gtag('event', 'lead_form_error');
         btn.disabled = false; btn.textContent = 'Send message';
         err.hidden = false;
         err.innerHTML = 'Your message did not go through. Please email <a href="' + mailto + '">' + CONTACT_EMAIL + '</a> or call <a href="tel:+18598881429">(859) 888-1429</a>.';
@@ -192,8 +205,6 @@
   }
 
   // Google Analytics 4 loads on page load from the gtag snippet in each page's head, which defines window.gtag.
-  // count the thank-you page as a conversion
-  if (window.gtag && /\/thanks\/?$/.test(location.pathname)) window.gtag('event', 'generate_lead');
 
   // count taps/clicks on phone (tel:) links
   document.addEventListener('click', function (e) {

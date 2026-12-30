@@ -612,3 +612,27 @@ main:has(> .band:last-child) + .ftr{border-top:0}
 .pricelist .cmp{margin-top:18px}
 @media (max-width:640px){.form,.split{grid-template-columns:minmax(0,1fr)}}
 .aside .reach div{grid-template-columns:96px minmax(0,1fr)}.aside .reach a{overflow-wrap:anywhere}.form-note{overflow-wrap:anywhere}
+
+/* ---------- Text links to a detail page ---------- */
+.more-link{margin:16px 0 0}
+.more-link a,.consult a{font-weight:600}
+.panel-ch .more-link+.ctas{margin-top:20px}
+
+/* ---------- Pricing: the three packages, in columns divided by rules ---------- */
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pack{display:flex;flex-direction:column;padding:26px clamp(18px,2.4vw,36px) 26px}
+.pack:first-child{padding-left:0}.pack:last-child{padding-right:0}
+.pack+.pack{border-left:1px solid var(--line)}
+.pack h2{font-size:clamp(22px,2vw,28px)}
+.pack .fit{margin:12px 0 0;color:var(--steel)}
+.pack .checks{margin:16px 0 0}
+.pack .more-link{margin-top:auto;padding-top:18px}
+.est-head{margin-top:clamp(44px,5vw,76px)}
+.credit{margin:16px 0 4px;font-size:16.5px;color:var(--ice)}
+.opt.up{border-bottom:0}
+.opt.up:has(input:disabled){opacity:.5;cursor:default;background:none}
+.consult{margin:clamp(28px,4vw,48px) 0 0;color:var(--ice)}
+@media (max-width:800px){.packs{grid-template-columns:1fr}.pack{padding:22px 0!important}.pack+.pack{border-left:0;border-top:1px solid var(--line)}}
+.halves{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.halves .checks{margin-top:20px}
+@media (max-width:760px){.halves{grid-template-columns:minmax(0,1fr)}}
