@@ -56,69 +56,23 @@
     gl.addEventListener('mouseenter', function () { if (gl.classList.contains('in')) play(); });
   });
 
-  // Prices used by the price builder and the contact form. Keep in step with the tables in the HTML.
-  var PRICES = {
-    site: { one: ['One-page website', 495], five: ['Five-page website', 1495], ten: ['Ten-page website', 2995] },
-    care: { basic: ['Website management (Basic)', 49], plus: ['Website management (Plus)', 99] },
-    gbp: { setup: 295, month: 149 },
-    ads: { first: 399, next: 199, setup: 250, names: { google: 'Google Ads', meta: 'Facebook and Instagram ads', chatgpt: 'ChatGPT ads' } }
+  // Names for the choices a link can carry to the contact form, such as /contact/?site=five&care=basic&add=gbp.google
+  var CHOICES = {
+    site: { one: 'One-page website', five: 'Five-page website', ten: 'Ten-page website' },
+    care: { basic: 'Website management (Basic)', plus: 'Website management (Plus)' },
+    add: { gbp: 'Google Business Profile', google: 'Google Ads', meta: 'Facebook and Instagram ads', chatgpt: 'ChatGPT ads' }
   };
-  function money(v) { return '$' + v.toLocaleString('en-US'); }
-  // Turns a choice into lines and totals: pick = { site, care, add: ['gbp', 'google', 'meta', 'chatgpt'] }
-  function quote(pick) {
-    var once = [], month = [], ads = 0;
-    if (PRICES.site[pick.site]) once.push(PRICES.site[pick.site]);
-    if (PRICES.care[pick.care]) month.push(PRICES.care[pick.care]);
-    pick.add.forEach(function (k) {
-      if (k === 'gbp') {
-        once.push(['Google Business Profile setup', pick.site === 'five' || pick.site === 'ten' ? 0 : PRICES.gbp.setup]);
-        month.push(['Google Business Profile', PRICES.gbp.month]);
-      } else if (PRICES.ads.names[k]) {
-        once.push([PRICES.ads.names[k] + ' setup', PRICES.ads.setup]);
-        month.push([PRICES.ads.names[k], ads++ ? PRICES.ads.next : PRICES.ads.first]);
-      }
-    });
-    function sum(a) { return a.reduce(function (t, x) { return t + x[1]; }, 0); }
-    return { once: once, month: month, onceTotal: sum(once), monthTotal: sum(month) };
-  }
 
-  // Price builder (pricing page)
-  var est = document.querySelector('[data-estimate]');
-  if (est) {
-    var runEst = function () {
-      function v(n) { var c = est.querySelector('input[name=' + n + ']:checked'); return c ? c.value : ''; }
-      var pick = { site: v('site'), care: v('care'), add: [].map.call(est.querySelectorAll('input[name=add]:checked'), function (c) { return c.value; }) };
-      var q = quote(pick);
-      est.querySelector('[data-once]').textContent = money(q.onceTotal);
-      est.querySelector('[data-month]').textContent = money(q.monthTotal);
-      var ul = est.querySelector('[data-lines]'); ul.textContent = '';
-      q.once.map(function (x) { return [x[0], x[1] ? money(x[1]) : 'Included']; }).concat(q.month.map(function (x) { return [x[0], money(x[1]) + '/mo']; })).forEach(function (x) {
-        var li = document.createElement('li');
-        x.forEach(function (t) { var s = document.createElement('span'); s.textContent = t; li.appendChild(s); });
-        ul.appendChild(li);
-      });
-      ul.hidden = !ul.children.length;
-      // Upgrading from one page only makes sense with a five- or ten-page site. The credit is checked by hand, never deducted here.
-      var up = est.elements.upgrade, bigger = pick.site === 'five' || pick.site === 'ten';
-      up.disabled = !bigger; if (!bigger) up.checked = false;
-      var url = '../contact/?' + ['site=' + pick.site, 'care=' + pick.care, 'add=' + pick.add.join('.')].concat(up.checked ? 'upgrade=1' : []).join('&');
-      document.querySelectorAll('[data-send]').forEach(function (a) { a.href = url; });
-    };
-    est.addEventListener('change', runEst);
-    runEst();
-  }
-
-  // Contact form: arriving from a price or package fills in the topic and a first draft of the message
+  // Contact form: arriving from a package or service fills in the topic and a first draft of the message
   var cform = document.getElementById('contact-form');
   if (cform && location.search) {
-    var qs = new URLSearchParams(location.search), want = quote({ site: qs.get('site'), care: qs.get('care'), add: (qs.get('add') || '').split('.') });
-    var rows = want.once.concat(want.month.filter(function (m) { return !want.once.some(function (o) { return o[0].indexOf(m[0]) === 0; }); })).map(function (x) { return x[0].replace(/ setup$/, ''); });
+    var qs = new URLSearchParams(location.search), adds = (qs.get('add') || '').split('.');
+    var rows = [CHOICES.site[qs.get('site')], CHOICES.care[qs.get('care')]].concat(adds.map(function (k) { return CHOICES.add[k]; })).filter(Boolean);
     if (rows.length) {
-      var totals = [want.onceTotal ? money(want.onceTotal) + ' one time' : '', want.monthTotal ? money(want.monthTotal) + ' a month' : ''].filter(Boolean).join(' and ');
-      cform.elements.message.value = 'I\'m interested in: ' + rows.join(', ') + ' (' + totals + ').' + (qs.get('upgrade') ? '\n\nI\'m upgrading my one-page site. Please check the $495 credit.' : '') + '\n\nMy business: ';
-      if (!qs.get('site')) cform.elements.topic.value = want.month.length && !qs.get('add') ? 'Website management' : 'Digital marketing';
+      cform.elements.message.value = 'I\'m interested in: ' + rows.join(', ') + '.\n\nMy business: ';
+      if (!CHOICES.site[qs.get('site')]) cform.elements.topic.value = CHOICES.care[qs.get('care')] ? 'Website management' : 'Digital marketing';
       var note = cform.querySelector('.prefilled');
-      note.textContent = 'Your choice so far: ' + rows.join(', ') + '. ' + totals.charAt(0).toUpperCase() + totals.slice(1) + '. We added it to your message below.';
+      note.textContent = 'Your choice so far: ' + rows.join(', ') + '. We added it to your message below.';
       note.hidden = false;
     } else if (qs.get('topic') === 'consulting') {
       cform.elements.topic.value = 'Strategy or AI consulting';

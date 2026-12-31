@@ -10,15 +10,14 @@ A static site for GitHub Pages: plain HTML, one CSS file, one small JS file and 
 | Websites and website management | `web-development/` |
 | Digital Marketing | `digital-marketing/` |
 | Service pages (linked from the text and footer, not the menu) | `website-management/`, `google-business-profile/`, `google-ads/` |
-| Pricing and price builder | `pricing/` |
 | About, Contact | `about/`, `contact/` |
 | Thanks, Privacy, Terms, 404 | `thanks/`, `privacy/`, `terms/`, `404.html` |
 
-`ai-automation/`, `digital-transformation/`, `forward-engineering/` and `ventures/` are now small redirect pages, so old links and search results still land somewhere useful. `voice/` holds the phone fallback files and is unchanged.
+`ai-automation/`, `digital-transformation/`, `forward-engineering/`, `ventures/` and `pricing/` are now small redirect pages, so old links and search results still land somewhere useful. `voice/` holds the phone fallback files and is unchanged.
 
-## Changing a price
+## No prices on the site
 
-Prices are written into the HTML on `index.html`, `web-development/`, `digital-marketing/`, `pricing/` and the three service pages, including page descriptions and schema. The price builder and the contact form use the `PRICES` block in `assets/js/site.js`. Change both. Search the folder for the old number to find every place, including page descriptions and the schema on the homepage.
+Prices were removed on purpose. Visitors ask for a quote instead. Don't add numbers back to pages, descriptions, schema, scripts or this file: everything in this repo can be seen by the public.
 
 When you change `site.css` or `site.js`, bump the `?v=` string on every page (currently `v3d`).
 
@@ -29,8 +28,8 @@ The homepage hero is the Roebling Bridge dusk photo (`assets/img/hero-roebling-d
 ## Forms and analytics
 
 - **Contact form:** posts to the lead server set in `LEAD_API` in `assets/js/site.js`, unchanged from V2. If that server can't be reached, the visitor is told the message didn't go through and is given the email and phone number.
-- **Prefill:** links such as `/contact/?site=five&care=basic&add=gbp.google` fill in the topic and message. `upgrade=1` adds the one-page upgrade note and `topic=consulting` selects consulting.
-- **Google Analytics 4:** `G-3QBPQLQYBP`, on every full page. Events: `phone_call_click` (phone link tapped), `directions_click` (Google Maps directions link tapped; no page has one yet), `generate_lead` (only when the lead server confirms a message) and `lead_form_error` (a message failed to send). Visiting `/thanks/` no longer counts as a lead.
+- **Prefill:** links such as `/contact/?site=five&care=basic&add=gbp.google` fill in the topic and message. `topic=consulting` selects consulting.
+- **Google Analytics 4:** `G-3QBPQLQYBP`, on every full page. Events: `phone_call_click` (phone link tapped), `generate_lead` (only when the lead server confirms a message) and `lead_form_error` (a message failed to send). Visiting `/thanks/` no longer counts as a lead.
 
 ## Images
 
@@ -43,12 +42,11 @@ These are judgment calls from the services and area. No search-volume data was u
 | Page | Main phrase |
 |---|---|
 | Home | web design Northern Kentucky, Cincinnati |
-| `web-development/` | small business website packages, website cost |
+| `web-development/` | small business website packages |
 | `website-management/` | website management, website maintenance |
 | `digital-marketing/` | digital marketing Northern Kentucky, Cincinnati |
 | `google-business-profile/` | Google Business Profile management |
 | `google-ads/` | Google Ads management |
-| `pricing/` | website and digital marketing prices |
 | `about/` | web design Covington KY, Kenton Global Group |
 
 When a page's content changes, update its `lastmod` in `sitemap.xml`.
